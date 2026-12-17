@@ -1,0 +1,532 @@
+export interface GlobalLocationOption {
+  id: string;
+  city: string;
+  state?: string;
+  country: string;
+  countryCode: string;
+  lat: number;
+  lon: number;
+  gridFactorKgPerKwh: number;
+  displayName: string;
+}
+
+// Illustrative regional grid electricity carbon intensity (kg CO2e / kWh)
+export const COUNTRY_GRID_FACTORS: Record<string, { factor: number; label: string }> = {
+  IN: { factor: 0.71, label: 'India (CEA National Grid Avg)' },
+  US: { factor: 0.38, label: 'United States (eGRID National Avg)' },
+  GB: { factor: 0.21, label: 'United Kingdom Grid Avg' },
+  UK: { factor: 0.21, label: 'United Kingdom Grid Avg' },
+  CA: { factor: 0.13, label: 'Canada (Hydro/Nuclear Mix)' },
+  DE: { factor: 0.35, label: 'Germany Grid Avg' },
+  FR: { factor: 0.056, label: 'France (Low-Carbon Grid Avg)' },
+  ES: { factor: 0.17, label: 'Spain Grid Avg' },
+  IT: { factor: 0.31, label: 'Italy Grid Avg' },
+  NL: { factor: 0.3, label: 'Netherlands Grid Avg' },
+  SE: { factor: 0.04, label: 'Sweden (Renewable/Nuclear Mix)' },
+  NO: { factor: 0.02, label: 'Norway (Hydro Grid Avg)' },
+  CH: { factor: 0.03, label: 'Switzerland (Hydro/Nuclear Mix)' },
+  PL: { factor: 0.69, label: 'Poland Grid Avg' },
+  TR: { factor: 0.43, label: 'Turkey Grid Avg' },
+  JP: { factor: 0.46, label: 'Japan Grid Avg' },
+  CN: { factor: 0.58, label: 'China Grid Avg' },
+  KR: { factor: 0.42, label: 'South Korea Grid Avg' },
+  SG: { factor: 0.41, label: 'Singapore Grid Avg' },
+  AE: { factor: 0.41, label: 'UAE Grid Avg' },
+  SA: { factor: 0.59, label: 'Saudi Arabia Grid Avg' },
+  AU: { factor: 0.56, label: 'Australia Grid Avg' },
+  NZ: { factor: 0.11, label: 'New Zealand (Renewable Mix)' },
+  BR: { factor: 0.09, label: 'Brazil (Hydro-Dominant Grid)' },
+  MX: { factor: 0.42, label: 'Mexico Grid Avg' },
+  AR: { factor: 0.33, label: 'Argentina Grid Avg' },
+  CL: { factor: 0.36, label: 'Chile Grid Avg' },
+  CO: { factor: 0.18, label: 'Colombia (Hydro-Heavy Grid)' },
+  ZA: { factor: 0.89, label: 'South Africa Grid Avg' },
+  NG: { factor: 0.42, label: 'Nigeria Grid Avg' },
+  KE: { factor: 0.14, label: 'Kenya (Geothermal/Hydro Grid)' },
+  EG: { factor: 0.46, label: 'Egypt Grid Avg' },
+  MA: { factor: 0.58, label: 'Morocco Grid Avg' },
+  ID: { factor: 0.68, label: 'Indonesia Grid Avg' },
+  MY: { factor: 0.54, label: 'Malaysia Grid Avg' },
+  TH: { factor: 0.47, label: 'Thailand Grid Avg' },
+  VN: { factor: 0.52, label: 'Vietnam Grid Avg' },
+  PH: { factor: 0.55, label: 'Philippines Grid Avg' },
+  PK: { factor: 0.44, label: 'Pakistan Grid Avg' },
+  BD: { factor: 0.57, label: 'Bangladesh Grid Avg' },
+  LK: { factor: 0.51, label: 'Sri Lanka Grid Avg' },
+  NP: { factor: 0.02, label: 'Nepal (Hydro Grid Avg)' },
+  IE: { factor: 0.28, label: 'Ireland Grid Avg' },
+  PT: { factor: 0.16, label: 'Portugal Grid Avg' },
+  DK: { factor: 0.14, label: 'Denmark (Wind-Heavy Grid)' },
+  FI: { factor: 0.07, label: 'Finland Grid Avg' },
+  AT: { factor: 0.11, label: 'Austria Grid Avg' },
+  BE: { factor: 0.16, label: 'Belgium Grid Avg' },
+  CZ: { factor: 0.44, label: 'Czechia Grid Avg' },
+  GR: { factor: 0.36, label: 'Greece Grid Avg' },
+  IL: { factor: 0.48, label: 'Israel Grid Avg' },
+  QA: { factor: 0.47, label: 'Qatar Grid Avg' },
+  OM: { factor: 0.52, label: 'Oman Grid Avg' },
+  TW: { factor: 0.5, label: 'Taiwan Grid Avg' },
+  PE: { factor: 0.23, label: 'Peru Grid Avg' },
+  GH: { factor: 0.32, label: 'Ghana Grid Avg' },
+  ET: { factor: 0.03, label: 'Ethiopia (Hydro Grid Avg)' },
+};
+
+export function getGridFactorForCountry(countryCode?: string, countryName?: string): number {
+  const code = (countryCode || '').trim().toUpperCase();
+  if (code && COUNTRY_GRID_FACTORS[code]) {
+    return COUNTRY_GRID_FACTORS[code].factor;
+  }
+  const lower = (countryName || '').toLowerCase();
+  if (lower.includes('india')) return 0.71;
+  if (lower.includes('united states') || lower === 'usa') return 0.38;
+  if (lower.includes('united kingdom') || lower === 'uk') return 0.21;
+  if (lower.includes('france')) return 0.056;
+  if (lower.includes('germany')) return 0.35;
+  if (lower.includes('japan')) return 0.46;
+  if (lower.includes('canada')) return 0.13;
+  if (lower.includes('australia')) return 0.56;
+  if (lower.includes('brazil')) return 0.09;
+  if (lower.includes('china')) return 0.58;
+  if (lower.includes('south africa')) return 0.89;
+  return 0.42;
+}
+
+export function slugifyCityPoolId(city: string, countryCode: string): string {
+  const cleanCity = city
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+  const cleanCode = (countryCode || 'gl')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .slice(0, 6);
+  return `city-${cleanCity || 'local'}-${cleanCode || 'gl'}`;
+}
+
+export const GLOBAL_POPULAR_CITIES: GlobalLocationOption[] = [
+  // India
+  {
+    id: 'indiranagar-blr',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 12.9716,
+    lon: 77.5946,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Bengaluru, Karnataka, India',
+  },
+  {
+    id: 'bandra-bom',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 19.076,
+    lon: 72.8777,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Mumbai, Maharashtra, India',
+  },
+  {
+    id: 'hauzkhas-del',
+    city: 'New Delhi',
+    state: 'Delhi NCR',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 28.6139,
+    lon: 77.209,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'New Delhi, Delhi NCR, India',
+  },
+  {
+    id: 'city-jaipur-in',
+    city: 'Jaipur',
+    state: 'Rajasthan',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 26.9124,
+    lon: 75.7873,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Jaipur, Rajasthan, India',
+  },
+  {
+    id: 'city-pune-in',
+    city: 'Pune',
+    state: 'Maharashtra',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 18.5204,
+    lon: 73.8567,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Pune, Maharashtra, India',
+  },
+  {
+    id: 'city-hyderabad-in',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 17.385,
+    lon: 78.4867,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Hyderabad, Telangana, India',
+  },
+  {
+    id: 'city-chennai-in',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 13.0827,
+    lon: 80.2707,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Chennai, Tamil Nadu, India',
+  },
+  {
+    id: 'city-kolkata-in',
+    city: 'Kolkata',
+    state: 'West Bengal',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 22.5726,
+    lon: 88.3639,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Kolkata, West Bengal, India',
+  },
+  {
+    id: 'city-ahmedabad-in',
+    city: 'Ahmedabad',
+    state: 'Gujarat',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 23.0225,
+    lon: 72.5714,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Ahmedabad, Gujarat, India',
+  },
+  {
+    id: 'city-chandigarh-in',
+    city: 'Chandigarh',
+    state: 'Chandigarh',
+    country: 'India',
+    countryCode: 'IN',
+    lat: 30.7333,
+    lon: 76.7794,
+    gridFactorKgPerKwh: 0.71,
+    displayName: 'Chandigarh, India',
+  },
+  // Europe
+  {
+    id: 'city-london-gb',
+    city: 'London',
+    state: 'England',
+    country: 'United Kingdom',
+    countryCode: 'GB',
+    lat: 51.5072,
+    lon: -0.1276,
+    gridFactorKgPerKwh: 0.21,
+    displayName: 'London, United Kingdom',
+  },
+  {
+    id: 'city-paris-fr',
+    city: 'Paris',
+    state: 'Île-de-France',
+    country: 'France',
+    countryCode: 'FR',
+    lat: 48.8566,
+    lon: 2.3522,
+    gridFactorKgPerKwh: 0.056,
+    displayName: 'Paris, France',
+  },
+  {
+    id: 'city-berlin-de',
+    city: 'Berlin',
+    state: 'Berlin',
+    country: 'Germany',
+    countryCode: 'DE',
+    lat: 52.52,
+    lon: 13.405,
+    gridFactorKgPerKwh: 0.35,
+    displayName: 'Berlin, Germany',
+  },
+  {
+    id: 'city-amsterdam-nl',
+    city: 'Amsterdam',
+    state: 'North Holland',
+    country: 'Netherlands',
+    countryCode: 'NL',
+    lat: 52.3676,
+    lon: 4.9041,
+    gridFactorKgPerKwh: 0.3,
+    displayName: 'Amsterdam, Netherlands',
+  },
+  {
+    id: 'city-madrid-es',
+    city: 'Madrid',
+    state: 'Madrid',
+    country: 'Spain',
+    countryCode: 'ES',
+    lat: 40.4168,
+    lon: -3.7038,
+    gridFactorKgPerKwh: 0.17,
+    displayName: 'Madrid, Spain',
+  },
+  {
+    id: 'city-rome-it',
+    city: 'Rome',
+    state: 'Lazio',
+    country: 'Italy',
+    countryCode: 'IT',
+    lat: 41.9028,
+    lon: 12.4964,
+    gridFactorKgPerKwh: 0.31,
+    displayName: 'Rome, Italy',
+  },
+  {
+    id: 'city-stockholm-se',
+    city: 'Stockholm',
+    state: 'Stockholm',
+    country: 'Sweden',
+    countryCode: 'SE',
+    lat: 59.3293,
+    lon: 18.0686,
+    gridFactorKgPerKwh: 0.04,
+    displayName: 'Stockholm, Sweden',
+  },
+  {
+    id: 'city-zurich-ch',
+    city: 'Zurich',
+    state: 'Zurich',
+    country: 'Switzerland',
+    countryCode: 'CH',
+    lat: 47.3769,
+    lon: 8.5417,
+    gridFactorKgPerKwh: 0.03,
+    displayName: 'Zurich, Switzerland',
+  },
+  // Asia & Middle East
+  {
+    id: 'city-tokyo-jp',
+    city: 'Tokyo',
+    state: 'Tokyo',
+    country: 'Japan',
+    countryCode: 'JP',
+    lat: 35.6762,
+    lon: 139.6503,
+    gridFactorKgPerKwh: 0.46,
+    displayName: 'Tokyo, Japan',
+  },
+  {
+    id: 'city-singapore-sg',
+    city: 'Singapore',
+    state: 'Singapore',
+    country: 'Singapore',
+    countryCode: 'SG',
+    lat: 1.3521,
+    lon: 103.8198,
+    gridFactorKgPerKwh: 0.41,
+    displayName: 'Singapore, Singapore',
+  },
+  {
+    id: 'city-dubai-ae',
+    city: 'Dubai',
+    state: 'Dubai',
+    country: 'United Arab Emirates',
+    countryCode: 'AE',
+    lat: 25.2048,
+    lon: 55.2708,
+    gridFactorKgPerKwh: 0.41,
+    displayName: 'Dubai, United Arab Emirates',
+  },
+  {
+    id: 'city-seoul-kr',
+    city: 'Seoul',
+    state: 'Seoul',
+    country: 'South Korea',
+    countryCode: 'KR',
+    lat: 37.5665,
+    lon: 126.978,
+    gridFactorKgPerKwh: 0.42,
+    displayName: 'Seoul, South Korea',
+  },
+  {
+    id: 'city-bangkok-th',
+    city: 'Bangkok',
+    state: 'Bangkok',
+    country: 'Thailand',
+    countryCode: 'TH',
+    lat: 13.7563,
+    lon: 100.5018,
+    gridFactorKgPerKwh: 0.47,
+    displayName: 'Bangkok, Thailand',
+  },
+  {
+    id: 'city-jakarta-id',
+    city: 'Jakarta',
+    state: 'DKI Jakarta',
+    country: 'Indonesia',
+    countryCode: 'ID',
+    lat: -6.2088,
+    lon: 106.8456,
+    gridFactorKgPerKwh: 0.68,
+    displayName: 'Jakarta, Indonesia',
+  },
+  {
+    id: 'city-riyadh-sa',
+    city: 'Riyadh',
+    state: 'Riyadh',
+    country: 'Saudi Arabia',
+    countryCode: 'SA',
+    lat: 24.7136,
+    lon: 46.6753,
+    gridFactorKgPerKwh: 0.59,
+    displayName: 'Riyadh, Saudi Arabia',
+  },
+  // Americas
+  {
+    id: 'city-new-york-us',
+    city: 'New York',
+    state: 'New York',
+    country: 'United States',
+    countryCode: 'US',
+    lat: 40.7128,
+    lon: -74.006,
+    gridFactorKgPerKwh: 0.38,
+    displayName: 'New York, New York, United States',
+  },
+  {
+    id: 'city-san-francisco-us',
+    city: 'San Francisco',
+    state: 'California',
+    country: 'United States',
+    countryCode: 'US',
+    lat: 37.7749,
+    lon: -122.4194,
+    gridFactorKgPerKwh: 0.38,
+    displayName: 'San Francisco, California, United States',
+  },
+  {
+    id: 'city-toronto-ca',
+    city: 'Toronto',
+    state: 'Ontario',
+    country: 'Canada',
+    countryCode: 'CA',
+    lat: 43.6532,
+    lon: -79.3832,
+    gridFactorKgPerKwh: 0.13,
+    displayName: 'Toronto, Ontario, Canada',
+  },
+  {
+    id: 'city-vancouver-ca',
+    city: 'Vancouver',
+    state: 'British Columbia',
+    country: 'Canada',
+    countryCode: 'CA',
+    lat: 49.2827,
+    lon: -123.1207,
+    gridFactorKgPerKwh: 0.13,
+    displayName: 'Vancouver, British Columbia, Canada',
+  },
+  {
+    id: 'city-sao-paulo-br',
+    city: 'São Paulo',
+    state: 'São Paulo',
+    country: 'Brazil',
+    countryCode: 'BR',
+    lat: -23.5505,
+    lon: -46.6333,
+    gridFactorKgPerKwh: 0.09,
+    displayName: 'São Paulo, Brazil',
+  },
+  {
+    id: 'city-mexico-city-mx',
+    city: 'Mexico City',
+    state: 'CDMX',
+    country: 'Mexico',
+    countryCode: 'MX',
+    lat: 19.4326,
+    lon: -99.1332,
+    gridFactorKgPerKwh: 0.42,
+    displayName: 'Mexico City, Mexico',
+  },
+  // Africa & Oceania
+  {
+    id: 'city-nairobi-ke',
+    city: 'Nairobi',
+    state: 'Nairobi',
+    country: 'Kenya',
+    countryCode: 'KE',
+    lat: -1.2921,
+    lon: 36.8219,
+    gridFactorKgPerKwh: 0.14,
+    displayName: 'Nairobi, Kenya',
+  },
+  {
+    id: 'city-lagos-ng',
+    city: 'Lagos',
+    state: 'Lagos',
+    country: 'Nigeria',
+    countryCode: 'NG',
+    lat: 6.5244,
+    lon: 3.3792,
+    gridFactorKgPerKwh: 0.42,
+    displayName: 'Lagos, Nigeria',
+  },
+  {
+    id: 'city-cape-town-za',
+    city: 'Cape Town',
+    state: 'Western Cape',
+    country: 'South Africa',
+    countryCode: 'ZA',
+    lat: -33.9249,
+    lon: 18.4241,
+    gridFactorKgPerKwh: 0.89,
+    displayName: 'Cape Town, South Africa',
+  },
+  {
+    id: 'city-cairo-eg',
+    city: 'Cairo',
+    state: 'Cairo',
+    country: 'Egypt',
+    countryCode: 'EG',
+    lat: 30.0444,
+    lon: 31.2357,
+    gridFactorKgPerKwh: 0.46,
+    displayName: 'Cairo, Egypt',
+  },
+  {
+    id: 'city-sydney-au',
+    city: 'Sydney',
+    state: 'New South Wales',
+    country: 'Australia',
+    countryCode: 'AU',
+    lat: -33.8688,
+    lon: 151.2093,
+    gridFactorKgPerKwh: 0.56,
+    displayName: 'Sydney, Australia',
+  },
+  {
+    id: 'city-auckland-nz',
+    city: 'Auckland',
+    state: 'Auckland',
+    country: 'New Zealand',
+    countryCode: 'NZ',
+    lat: -36.8485,
+    lon: 174.7633,
+    gridFactorKgPerKwh: 0.11,
+    displayName: 'Auckland, New Zealand',
+  },
+];
+
+export function searchBuiltInLocations(query: string): GlobalLocationOption[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return GLOBAL_POPULAR_CITIES.slice(0, 12);
+  return GLOBAL_POPULAR_CITIES.filter(
+    (loc) =>
+      loc.city.toLowerCase().includes(q) ||
+      (loc.state && loc.state.toLowerCase().includes(q)) ||
+      loc.country.toLowerCase().includes(q) ||
+      loc.countryCode.toLowerCase() === q
+  ).slice(0, 12);
+}

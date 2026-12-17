@@ -1,0 +1,6 @@
+{
+  "name": "ECOTWIN — The Community Carbon Dividend",
+  "description": "Turn everyday sustainable choices into measurable environmental progress, verifiable GreenProof credits, and collective neighborhood rewards.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

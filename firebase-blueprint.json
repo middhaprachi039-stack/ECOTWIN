@@ -1,0 +1,476 @@
+{
+  "entities": {
+    "PublicResident": {
+      "title": "PublicResident",
+      "description": "Leaderboard-safe resident profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarInitials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "neighborhoodId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ecoPoints": { "type": "integer" },
+        "greenCredits": { "type": "integer" },
+        "verifiedCo2SavedKg": { "type": "number" },
+        "monthlyFootprintKg": { "type": "number" },
+        "streakDays": { "type": "integer" },
+        "badges": { "type": "array" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "name",
+        "avatarInitials",
+        "neighborhoodId",
+        "ecoPoints",
+        "greenCredits",
+        "verifiedCo2SavedKg",
+        "monthlyFootprintKg",
+        "streakDays",
+        "badges",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateResidentProfile": {
+      "title": "PrivateResidentProfile",
+      "description": "PII-isolated private resident profile and carbon configuration.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "electricityKwhPerMonth": { "type": "number" },
+        "baselineElectricityKwh": { "type": "number" },
+        "vehicleType": { "type": "string", "enum": ["petrol", "hybrid", "ev", "none"] },
+        "carKmPerWeek": { "type": "number" },
+        "fuelLitersPerMonth": { "type": "number" },
+        "useFuelOverride": { "type": "boolean" },
+        "transitKmPerWeek": { "type": "number" },
+        "cyclingWalkingKmPerWeek": { "type": "number" },
+        "lifestyleMonthlyKg": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "electricityKwhPerMonth",
+        "baselineElectricityKwh",
+        "vehicleType",
+        "carKmPerWeek",
+        "transitKmPerWeek",
+        "updatedAt"
+      ]
+    },
+    "Neighborhood": {
+      "title": "Neighborhood",
+      "description": "Shared community carbon dividend pool and targets.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "districtCode": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "cityArea": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "activeParticipants": { "type": "integer" },
+        "verifiedCo2SavedKg": { "type": "number" },
+        "submittedPendingKg": { "type": "number" },
+        "monthlyTargetKg": { "type": "number" },
+        "rewardPoolCredits": { "type": "integer" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "districtCode",
+        "cityArea",
+        "activeParticipants",
+        "verifiedCo2SavedKg",
+        "submittedPendingKg",
+        "monthlyTargetKg",
+        "rewardPoolCredits",
+        "updatedAt"
+      ]
+    },
+    "GreenProofSubmission": {
+      "title": "GreenProofSubmission",
+      "description": "Evidence-based carbon reduction submission awaiting or completed review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "residentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "residentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "neighborhoodId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "evidenceType": { "type": "string", "enum": ["electricity_bill", "public_transport", "cycling_walking", "home_efficiency"] },
+        "evidenceTier": { "type": "string", "enum": ["self_reported", "document_supported", "moderator_verified"] },
+        "periodKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "activitySummary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "baselineEmissionsKg": { "type": "number" },
+        "actualEmissionsKg": { "type": "number" },
+        "estimatedReductionKg": { "type": "number" },
+        "creditsAwarded": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Pending", "Verified", "Rejected"] },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "attachmentUrl": { "type": "string", "maxLength": 300 },
+        "attachmentMimeType": { "type": "string", "maxLength": 120 },
+        "attachmentMediaKind": { "type": "string", "enum": ["image", "video", "document"] },
+        "attachmentSizeBytes": { "type": "number" },
+        "assignedReviewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedReviewerName": { "type": "string", "maxLength": 80 },
+        "approvalRequestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
+        "submittedAt": { "type": "string", "maxLength": 40 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "residentId",
+        "residentName",
+        "neighborhoodId",
+        "title",
+        "evidenceType",
+        "evidenceTier",
+        "periodKey",
+        "activitySummary",
+        "baselineEmissionsKg",
+        "actualEmissionsKg",
+        "estimatedReductionKg",
+        "creditsAwarded",
+        "status",
+        "submittedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApprovalRequest": {
+      "title": "ApprovalRequest",
+      "description": "Automatic peer verification request dispatched to another user ID upon GreenProof submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reviewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "neighborhoodId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "evidenceType": { "type": "string", "enum": ["electricity_bill", "public_transport", "cycling_walking", "home_efficiency"] },
+        "activitySummary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "estimatedReductionKg": { "type": "number" },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "attachmentUrl": { "type": "string", "maxLength": 300 },
+        "attachmentMimeType": { "type": "string", "maxLength": 120 },
+        "attachmentMediaKind": { "type": "string", "enum": ["image", "video", "document"] },
+        "attachmentSizeBytes": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Verified", "Rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "respondedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "submissionId",
+        "requesterId",
+        "requesterName",
+        "reviewerId",
+        "reviewerName",
+        "neighborhoodId",
+        "title",
+        "evidenceType",
+        "activitySummary",
+        "estimatedReductionKg",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CreditTransaction": {
+      "title": "CreditTransaction",
+      "description": "Immutable GreenProof credit ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "residentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["earned", "dividend_bonus", "challenge_bonus"] },
+        "creditsDelta": { "type": "integer" },
+        "co2VerifiedKg": { "type": "number" },
+        "submissionId": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "residentId",
+        "title",
+        "type",
+        "creditsDelta",
+        "co2VerifiedKg",
+        "timestamp",
+        "note",
+        "createdAt"
+      ]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Community sustainability challenge definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Mobility", "Energy", "Community", "Habit"] },
+        "cadence": { "type": "string", "enum": ["Daily", "Weekly", "Community"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "targetMetricLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "targetValue": { "type": "integer" },
+        "rewardCredits": { "type": "integer" },
+        "rewardPoints": { "type": "integer" },
+        "participantsCount": { "type": "integer" },
+        "endsInLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "cadence",
+        "description",
+        "targetMetricLabel",
+        "targetValue",
+        "rewardCredits",
+        "rewardPoints",
+        "participantsCount",
+        "endsInLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChallengeProgress": {
+      "title": "ChallengeProgress",
+      "description": "Per-user challenge progress document.",
+      "type": "object",
+      "properties": {
+        "challengeId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "joined": { "type": "boolean" },
+        "currentProgress": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengeId", "uid", "joined", "currentProgress", "completed", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "AiKnowledgeBaseFaq": {
+      "title": "AiKnowledgeBaseFaq",
+      "description": "ECOTWIN platform FAQ entries grounding EcoBuddy AI responses.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "question": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "tags": { "type": "array" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "question", "answer", "tags", "isDemo", "updatedAt"]
+    },
+    "RewardCatalogItem": {
+      "title": "RewardCatalogItem",
+      "description": "Simulated demo reward catalog item in Green Rewards Hub.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Physical", "Entertainment", "Student", "Shopping", "Environmental", "Lifestyle", "Exclusive"] },
+        "subCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "pointsCost": { "type": "integer" },
+        "stock": { "type": "integer" },
+        "eligibilityNote": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "fulfillmentInfo": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "fundingSource": { "type": "string", "enum": ["Platform-Funded (Demo)", "Sponsored Reward (Demo)"] },
+        "sponsorName": { "type": "string", "maxLength": 100 },
+        "featured": { "type": "boolean" },
+        "isMilestonePrize": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "subCategory", "description", "pointsCost", "stock", "eligibilityNote", "fulfillmentInfo", "fundingSource", "isDemo", "updatedAt"]
+    },
+    "PublicQuizQuestion": {
+      "title": "PublicQuizQuestion",
+      "description": "Publicly readable MCQ question prompt and options WITHOUT correct answer indices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "options": { "type": "array" },
+        "orderIndex": { "type": "integer" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "quizId", "topic", "prompt", "options", "orderIndex", "isDemo", "updatedAt"]
+    },
+    "PrivateQuizAnswerKey": {
+      "title": "PrivateQuizAnswerKey",
+      "description": "Admin-only quiz answer index and explanation, never exposed publicly.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "quizId", "correctIndex", "explanation", "isDemo", "updatedAt"]
+    },
+    "QuizDefinition": {
+      "title": "QuizDefinition",
+      "description": "Quiz metadata for Weekly, Monthly, and Annual Mega EcoQuizzes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "frequency": { "type": "string", "enum": ["Weekly", "Monthly", "Annual Mega"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "durationSeconds": { "type": "integer" },
+        "rewardPoints": { "type": "integer" },
+        "maxAttempts": { "type": "integer" },
+        "sponsorLabel": { "type": "string", "maxLength": 140 },
+        "scheduleLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prizeNote": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "questionIds": { "type": "array" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "frequency", "description", "durationSeconds", "rewardPoints", "maxAttempts", "scheduleLabel", "prizeNote", "questionIds", "isDemo", "updatedAt"]
+    },
+    "MembershipTier": {
+      "title": "MembershipTier",
+      "description": "ECOTWIN Green Membership tier definition (Starter, Plus, Elite).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["starter", "plus", "elite"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "earnCriteriaLabel": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "verifiedKgRequired": { "type": "number" },
+        "streakRequired": { "type": "integer" },
+        "demoPreviewCostLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "pointsBonusPct": { "type": "integer" },
+        "monthlyGiftLimit": { "type": "integer" },
+        "benefits": { "type": "array" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "tagline", "earnCriteriaLabel", "verifiedKgRequired", "streakRequired", "demoPreviewCostLabel", "pointsBonusPct", "monthlyGiftLimit", "benefits", "isDemo", "updatedAt"]
+    },
+    "EmissionFactorRecord": {
+      "title": "EmissionFactorRecord",
+      "description": "Illustrative regional carbon emission factor metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "factorKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "factorValue": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sourceNote": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "factorKey", "category", "label", "factorValue", "unit", "sourceNote", "isDemo", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PublicResident" },
+      "description": "Public leaderboard-safe resident profiles."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/PrivateResidentProfile" },
+      "description": "Isolated PII and carbon calculation profile per resident."
+    },
+    "/users/{userId}/challengeProgress/{challengeId}": {
+      "schema": { "$ref": "#/entities/ChallengeProgress" },
+      "description": "User progress on individual community challenges."
+    },
+    "/neighborhoods/{neighborhoodId}": {
+      "schema": { "$ref": "#/entities/Neighborhood" },
+      "description": "Neighborhood pools, targets, and verified CO2 totals."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/GreenProofSubmission" },
+      "description": "GreenProof evidence submissions and verification states."
+    },
+    "/approval_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ApprovalRequest" },
+      "description": "Automatic peer verification requests sent to another user ID."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/CreditTransaction" },
+      "description": "Immutable GreenProof credit ledger transactions."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "Neighborhood and personal sustainability challenges."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Moderator/admin RBAC registry."
+    },
+    "/ai_knowledge_base/{faqId}": {
+      "schema": { "$ref": "#/entities/AiKnowledgeBaseFaq" },
+      "description": "ECOTWIN knowledge base FAQs used by EcoBuddy AI."
+    },
+    "/rewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/RewardCatalogItem" },
+      "description": "Green Rewards Hub demo catalog items."
+    },
+    "/quiz_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/PublicQuizQuestion" },
+      "description": "Public MCQ prompts and options without answer keys."
+    },
+    "/quiz_answer_keys/{questionId}": {
+      "schema": { "$ref": "#/entities/PrivateQuizAnswerKey" },
+      "description": "Restricted admin-only answer indices and explanations."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizDefinition" },
+      "description": "Weekly, Monthly, and Annual Mega quiz metadata."
+    },
+    "/memberships/{tierId}": {
+      "schema": { "$ref": "#/entities/MembershipTier" },
+      "description": "Green Starter, Plus, and Elite membership definitions."
+    },
+    "/emission_factors/{factorId}": {
+      "schema": { "$ref": "#/entities/EmissionFactorRecord" },
+      "description": "Illustrative regional carbon emission factors."
+    }
+  }
+}
